@@ -1,0 +1,218 @@
+.projects {
+  position: relative;
+  background: #000;
+  /* increase top padding so the projects content sits further down the page */
+  padding: 200px 120px 120px;
+  overflow: hidden;
+}
+
+.projects-shards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.proj-shard {
+  position: absolute;
+  clip-path: polygon(50% 0%, 100% 80%, 0% 100%);
+  display: block;
+  object-fit: cover;
+}
+
+/* Decorative project shards removed per request. Specific shard rules removed. */
+
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+}
+
+.project-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.project-card-reverse {
+  direction: rtl;
+}
+.project-card-reverse > * { direction: ltr; }
+
+.project-image-wrap {
+  position: relative;
+  /* allow decorative badges to overflow the image wrapper so they
+     aren't clipped by the image's rounding/overflow. We move the
+     visual rounding to the actual image element below. */
+  overflow: visible;
+  aspect-ratio: 873 / 430;
+}
+
+/* Larger/taller variant used for the featured project image (The Glass House). */
+.project-image-wrap--large {
+  /* make the featured image longer and remove rounded corners so it
+     feels architectural (no curved edges) */
+  aspect-ratio: 873 / 560; /* taller */
+  transform-origin: center center;
+  transform: scale(1.06);
+  box-shadow: 0 36px 100px rgba(6,10,14,0.5);
+  border-radius: 0; /* remove curved edges for featured image */
+}
+
+/* Carousel for featured project images */
+.project-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.carousel-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(.2,.9,.2,1);
+}
+.carousel-slide.active { opacity: 1; }
+.carousel-slide img { width:100%; height:100%; object-fit: cover; display:block; }
+
+/* Diagonal cutout in the bottom-right corner of project images. The
+   image itself is clipped so the underlying section background shows
+   through (which is #000 in this layout). Variables let us tweak
+   the notch size per-wrapper; featured images use larger values. */
+.project-image-wrap { --notch-y: 8%; --notch-x: 10%; }
+.project-image-wrap--large { --notch-y: 12%; --notch-x: 14%; }
+
+.project-main-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* diagonal notch at top-right: leaves a triangular cutout showing the
+     section background through. Uses variables to control notch size. */
+  -webkit-clip-path: polygon(0 0, calc(100% - var(--notch-x)) 0, 100% var(--notch-y), 100% 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - var(--notch-x)) 0, 100% var(--notch-y), 100% 100%, 0 100%);
+  /* restore the rounded corners on the image itself so the wrapper can
+     be visible for overflowed badges */
+  border-radius: 20px;
+}
+
+/* featured images intentionally have no rounded corners */
+.project-image-wrap--large .project-main-img {
+  border-radius: 0;
+}
+
+/* Widen the featured project's left column so the image reads larger */
+.project-card--featured {
+  grid-template-columns: 1.2fr 0.8fr;
+}
+
+.project-main-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.project-shard-badge {
+  position: absolute;
+  /* nudge a little further out to account for the larger size;
+    bring the badge slightly down and left so it sits closer to the
+    image rather than floating too far up/right. */
+  /* nudge slightly less than before so the badge isn't too far down/left */
+  /* moved up a little more per request */
+  top: -14px;
+  right: -12px;
+  /* slightly larger so the badge reads more prominent */
+  width: 120px;
+  height: 96px;
+  z-index: 2;
+  pointer-events: none;
+  /* rotate and scale the badge for a more dynamic look */
+  transform-origin: center center;
+  /* increased rotation and a touch more scale per request */
+  transform: rotate(-83deg) scale(1.68);
+  will-change: transform;
+  transition: transform 240ms cubic-bezier(.2,.9,.2,1), opacity 200ms ease;
+}
+
+.project-shard-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.project-name-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 28px;
+  background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  /* match the 'Who are we' heading size for prominent project titles */
+  font-size: clamp(36px, 4vw, 57px);
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  color: #fff;
+}
+
+.project-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* add space between image and text so the badge/graphics don't crowd the copy */
+  padding-left: 40px;
+}
+
+.project-desc {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  /* slightly larger for readability */
+  font-size: clamp(16px, 1.6vw, 22px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.4px;
+  color: #fff;
+  margin: 0;
+  opacity: 0.9;
+}
+
+/* Location line under project description */
+.project-location {
+  display: flex;
+  align-items: center; /* vertically center icon with text for a cleaner look */
+  gap: 12px;
+  margin-top: 12px;
+  /* match the body text (project description) above it */
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  font-size: clamp(16px, 1.6vw, 22px);
+  font-weight: 500; /* medium weight per request */
+  color: rgba(255,255,255,0.92);
+  letter-spacing: 0.4px;
+}
+.project-location-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: rgba(255,255,255,0.03); /* subtle circle behind the pin */
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  margin-right: 6px;
+}
+.project-location-pin svg {
+  width: 18px;
+  height: 18px;
+  color: rgba(255,255,255,0.95);
+}
+
+@media (max-width: 900px) {
+  /* slightly larger top padding on small screens for better spacing */
+  .projects { padding: 140px 24px; }
+  .project-card { grid-template-columns: 1fr; gap: 24px; }
+  .project-card-reverse { direction: ltr; }
+  .project-card--featured { grid-template-columns: 1fr; }
+  .project-image-wrap--large { transform: none; aspect-ratio: 873 / 460; }
+  /* remove left padding on small screens so text doesn't overflow */
+  .project-info { padding-left: 0; }
+}

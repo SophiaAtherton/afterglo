@@ -1,0 +1,129 @@
+.footer {
+  position: relative;
+  background: #000;
+  padding: 80px 120px 48px;
+  overflow: hidden;
+}
+
+.footer-shards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.foot-shard {
+  position: absolute;
+  clip-path: polygon(50% 0%, 100% 80%, 0% 100%);
+  display: block;
+  object-fit: cover;
+}
+
+.foot-shard-1 {
+  width: 200px;
+  height: 280px;
+  top: -60px;
+  left: -40px;
+  background: linear-gradient(135deg, #fff 0%, #fccc14 52%, #4a40fc 100%);
+  transform: rotate(-10deg);
+  opacity: 0.85;
+}
+.foot-shard-2 {
+  width: 90px;
+  height: 98px;
+  bottom: 30%;
+  left: -20px;
+  background: linear-gradient(180deg, #ff3e5a, #6a60e5, #ffd940);
+  transform: rotate(15deg);
+  opacity: 0.75;
+}
+.foot-shard-3 {
+  width: 700px;
+  height: 210px;
+  top: 20px;
+  right: -80px;
+  clip-path: polygon(0 100%, 50% 0%, 100% 100%);
+  background: linear-gradient(180deg, #fdf1e9, #f65e27, #e6499c, #7451d5);
+  opacity: 0.75;
+}
+.foot-shard-4 {
+  width: 340px;
+  height: 210px;
+  top: 20px;
+  right: 200px;
+  clip-path: polygon(0 100%, 50% 0%, 100% 100%);
+  background: linear-gradient(180deg, #4a40fc, #fccd19, #fff);
+  opacity: 0.75;
+}
+
+.footer-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-top: 160px;
+}
+
+.footer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+}
+
+.footer-logo {
+  display: block;
+  width: 140px;
+  height: auto;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,0.6));
+}
+
+.footer-heading {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 40px;
+  font-weight: 500;
+  color: #fff;
+  margin: 0;
+}
+
+.footer-email {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.footer-email:hover { opacity: 1; }
+
+/* Back-to-top button removed — styles left out intentionally */
+
+.footer-bottom {
+  position: relative;
+  z-index: 2;
+  margin-top: 60px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.footer-copy {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+@media (max-width: 900px) {
+  .footer { padding: 60px 24px 40px; }
+  .footer-content { flex-direction: column; align-items: flex-start; gap: 40px; }
+  .footer-logo { width: 120px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
+}

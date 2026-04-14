@@ -1,0 +1,118 @@
+.nav {
+  --nav-height: 64px;
+  /* distance from the top of the viewport - increase to push nav down */
+  --nav-offset: 20px;
+  position: fixed;
+  top: var(--nav-offset);
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  z-index: 100;
+  display: block; /* use inner wrapper to control vertical centering */
+  padding: 0 48px; /* horizontal padding only; vertical spacing handled by nav-inner */
+  gap: 18px;
+  /* refined glass: slightly more neutral and subtle for a professional feel */
+  background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(12,14,16,0.06));
+  backdrop-filter: blur(8px) saturate(112%);
+  -webkit-backdrop-filter: blur(8px) saturate(112%);
+  /* softer, tighter shadow so the nav sits lightly above the page */
+  box-shadow: 0 4px 18px rgba(6, 10, 14, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.nav-inner {
+  height: var(--nav-height);
+  display: flex;
+  align-items: center; /* vertically center logo & links inside the nav box */
+  justify-content: space-between;
+}
+
+/* extend the glass effect up to the top of the viewport while keeping
+   the nav content pushed down by --nav-offset. The pseudo-element sits
+   behind the nav content and mirrors the same visual style. */
+.nav::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* place the top of the pseudo-element at the very top of the viewport */
+  top: calc(-1 * var(--nav-offset));
+  /* height covers the offset plus the nav height so it reaches to the top */
+  height: calc(var(--nav-height) + var(--nav-offset));
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(12,14,16,0.06));
+  backdrop-filter: blur(8px) saturate(112%);
+  -webkit-backdrop-filter: blur(8px) saturate(112%);
+  box-shadow: 0 4px 18px rgba(6, 10, 14, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  z-index: -1; /* keep behind nav content */
+}
+
+.nav-brand { display: inline-flex; align-items: center; text-decoration: none; }
+
+.nav-logo {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  transition: transform 180ms ease;
+}
+.nav-brand:hover .nav-logo { transform: translateY(-2px) scale(1.02); }
+.nav-links {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+
+.nav-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: rgba(255,255,255,0.92);
+  /* vertically center the button content inside the nav height */
+  display: inline-flex;
+  align-items: center;
+  height: var(--nav-height);
+  padding: 0 8px;
+  position: relative; /* create a containing block for the underline pseudo-element */
+  transition: color 180ms ease, transform 160ms ease, opacity 160ms ease;
+}
+
+.nav-link:hover,
+.nav-link:focus { color: #fff; outline: none; transform: translateY(-1px); }
+
+/* subtle underline effect */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  bottom: 10px; /* place the underline near the visual baseline inside the nav */
+  /* pink -> orange gradient for brand-aligned underline */
+  background: linear-gradient(90deg, #ed4998 0%, #f47f3c 60%, #ffce64 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(.2,.9,.25,1), opacity 180ms ease;
+  border-radius: 2px;
+  opacity: 0.999; /* ensure rendering on some browsers */
+}
+.nav-link:hover::after,
+.nav-link:focus::after,
+.nav-link:focus-visible::after { transform: scaleX(1); }
+
+/* focus-visible for keyboard users */
+.nav-link:focus-visible { box-shadow: 0 0 0 3px rgba(125, 215, 255, 0.12); border-radius: 6px; }
+
+@media (max-width: 880px) {
+  .nav { padding: 0 20px; --nav-height: 56px; --nav-offset: 12px; }
+  .nav-links { gap: 14px; }
+  .nav-logo { height: 30px; }
+  .nav-link { font-size: 16px; }
+  /* slightly raise the underline since nav height is smaller */
+  .nav-link::after { bottom: 8px; left: 6px; right: 6px; }
+}

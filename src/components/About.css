@@ -1,0 +1,441 @@
+.about {
+  position: relative;
+  /* use pure black so the hero's bottom fade blends seamlessly into the section */
+  background: #000;
+  /* make this section feel larger vertically by increasing bottom padding
+     so the 'Who are we?' block and the mission/vision cards have more room */
+  /* increase bottom padding so the section has more vertical space
+    and the cards/light can be positioned further down the page */
+  padding: 140px clamp(32px, 10vw, 213px) clamp(220px, 24vh, 520px);
+  /* Allow decorative elements (like the light beam) to extend beyond the
+     section bounds without being clipped. This keeps visual placement the
+     same while preventing the next section from cutting them off. */
+  overflow: visible;
+}
+
+/* Subtle centered gradient circle behind the 'Who are we' content.
+   Matches the hero's layered ring but scaled smaller for the About block.
+   Kept decorative: aria-hidden should be applied in the markup. */
+.about-ring-center {
+  position: absolute;
+  left: 10%;
+  /* nudged up a bit and still enlarged so the ring remains impactful */
+  top: 55%;
+  transform: translate(-50%, -50%);
+  width: clamp(840px, 68vw, 1800px);
+  height: clamp(840px, 68vw, 1800px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0; /* sit behind content but above background */
+  background:
+    radial-gradient(circle at 22% 22%, rgba(237,73,152,0.72) 0%, rgba(237,73,152,0.44) 14%, rgba(237,73,152,0.18) 30%, rgba(237,73,152,0.00) 52%),
+    radial-gradient(circle at 36% 36%, rgba(244,127,60,0.7) 26%, rgba(244,127,60,0.44) 42%, rgba(244,127,60,0.2) 62%, rgba(244,127,60,0.00) 86%);
+  background-blend-mode: screen, normal;
+  filter: blur(14px);
+  mix-blend-mode: screen;
+  opacity: 0.42;
+  box-shadow: inset 0 0 140px rgba(0,0,0,0.48);
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 96%);
+  mask-image: radial-gradient(circle at center, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 96%);
+}
+
+@media (max-width: 900px) {
+  /* on small screens center the ring and push it further down so it
+     doesn't sit behind the heading; scale it so it's still impactful */
+  .about-ring-center {
+    left: 50%;
+    /* slightly higher on mobile so it doesn't obscure heading */
+    top: 64%;
+    width: clamp(520px, 96vw, 1200px);
+    height: clamp(520px, 96vw, 1200px);
+    opacity: 0.36;
+  }
+}
+
+/* When JS runs, we add `has-js` to <html>. Hide beams by default when
+   JS is present so they only appear when the reveal animation starts. */
+html.has-js .about-light-beam {
+  opacity: 0; /* fully hidden until GSAP animates it */
+  --beam-mask: 0%;
+}
+
+/* Non-JS fallback: if `has-js` is not present, show a subtle static beam */
+html:not(.has-js) .about-light-beam {
+  opacity: 0.45;
+  --beam-mask: 100%;
+}
+
+/* Large-screen defaults: keep the beam vertically stable and positioned
+   to the right of the content so it sweeps across the boxes consistently. */
+
+.about-shards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Image-based decorative beam (use user's provided PNG) */
+.about-light-beam {
+  position: absolute;
+  /* move further off the right edge and raise it so the start point is
+     clearly off-screen; increase width so the beam reads larger */
+  right: -600px;
+  top: -500px;
+  width: 2200px;
+  height: auto;
+  /* keep angle similar but nudge translate to align with new top */
+  transform: rotate(10deg) translateY(-8%);
+  pointer-events: none;
+  /* behind mission/vision cards (cards use z-index:2) but above background */
+  z-index: 0;
+  /* start invisible; GSAP will animate opacity and mask from 0 -> final */
+  opacity: 0;
+  filter: blur(12px) saturate(140%);
+  mix-blend-mode: screen;
+}
+/* animate a reveal from right->left using clip-path so the beam appears to
+   sweep into the viewport on scroll. Start fully clipped on the right (100%)
+   and expand to full width when the `.beam-visible` class is added. */
+.about-light-beam {
+  /* Use a soft mask reveal so the beam edge is feathered rather than a hard cut.
+    The mask is a left-facing gradient: transparent at the very right edge
+    moving to opaque across a small band (this produces the blurred/soft edge).
+    We animate the mask-size from 0% -> 100% so the beam 'sweeps' in with a
+    soft edge. Keep clip-path as a fallback for older engines. */
+  /* Don't fully clip by default — provide a visible fallback when JS is
+    unavailable. GSAP will set --beam-mask inline and animate from 0% -> 100%.
+    Setting the default mask to 100% and a modest opacity ensures the
+    beam is visible when scripts are blocked. */
+  clip-path: inset(0 0 0 0);
+
+  /* mask for modern browsers: layered radial + linear mask to break the
+     straight edge and create an organic, soft falloff. The radial layer
+     creates a soft blob/focus that prevents a perfectly straight vertical
+     boundary and blends the reveal into the scene. */
+  /* We'll drive the reveal by animating the CSS variable `--beam-mask` which
+     controls the gradient stop positions of the linear mask. This lets us
+     produce a wide, multi-stop soft ramp (blurred edge) instead of relying
+     on mask-size which can create a harsh straight edge when scaled. */
+  /* default to fully revealed for non-JS fallback; JS will override to 0% and
+    animate to 100% so the visible/timed reveal still works. */
+  --beam-mask: 100%;
+  -webkit-mask-image:
+    radial-gradient(circle at 28% 28%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 50%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,1) 100%),
+    linear-gradient(90deg,
+      rgba(0,0,0,0) var(--beam-mask),
+      rgba(0,0,0,0.06) calc(var(--beam-mask) + 6%),
+      rgba(0,0,0,0.14) calc(var(--beam-mask) + 12%),
+      rgba(0,0,0,0.34) calc(var(--beam-mask) + 28%),
+      rgba(0,0,0,0.72) calc(var(--beam-mask) + 46%),
+      rgba(0,0,0,1) calc(var(--beam-mask) + 60%)
+    );
+  mask-image:
+    radial-gradient(circle at 28% 28%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 50%, rgba(0,0,0,0.85) 78%, rgba(0,0,0,1) 100%),
+    linear-gradient(90deg,
+      rgba(0,0,0,0) var(--beam-mask),
+      rgba(0,0,0,0.06) calc(var(--beam-mask) + 6%),
+      rgba(0,0,0,0.14) calc(var(--beam-mask) + 12%),
+      rgba(0,0,0,0.34) calc(var(--beam-mask) + 28%),
+      rgba(0,0,0,0.72) calc(var(--beam-mask) + 46%),
+      rgba(0,0,0,1) calc(var(--beam-mask) + 60%)
+    );
+  /* keep the mask covering the element fully; the variable controls the
+     visible stop positions within the gradient rather than the mask size */
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-position: right center;
+  mask-position: right center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  /* visible fallback styling (non-JS): moderate blur and some opacity so the
+    beam reads subtly even if animations can't run. When JS runs the inline
+    reveal will animate from 0 -> final. */
+  filter: blur(12px) saturate(140%);
+  opacity: 0.45;
+  transition: opacity 1200ms ease, filter 1600ms cubic-bezier(.22,.01,.36,1);
+  will-change: opacity, filter, -webkit-mask-image, mask-image;
+}
+.about-light-beam.beam-visible {
+  /* marker class if still used elsewhere; final visual state is handled
+     by GSAP tweening --beam-mask and opacity. Keep this as a graceful
+     fallback for non-JS environments that toggle classes. */
+  --beam-mask: 100%;
+  clip-path: inset(0 0 0 0);
+}
+
+/* When the section has the helper class `beams-visible` ensure beams are
+   shown. This supports the case where JS runs but the GSAP tween didn't
+   execute (or failed) — the cards' visibility will toggle this class. */
+.about.beams-visible .about-light-beam {
+  opacity: 1 !important;
+  filter: blur(6px) saturate(165%) !important;
+  --beam-mask: 100% !important;
+}
+.about.beams-visible .about-light-beam.about-light-beam--thin {
+  opacity: 0.95 !important;
+  filter: blur(5px) saturate(165%) !important;
+}
+
+/* Fallback: if JS/GSAP isn't available but a class is toggled, ensure the
+   beams become visible and apply the final visual state (opacity/filter).
+   This prevents the beams from remaining invisible when CDN scripts are
+   blocked or offline. GSAP tweens will override these inline/fallback rules. */
+.about-light-beam.beam-visible {
+  opacity: 1;
+  filter: blur(6px) saturate(165%);
+}
+.about-light-beam.about-light-beam--thin.beam-visible {
+  opacity: 0.95;
+  filter: blur(5px) saturate(165%);
+}
+
+/* Thinner/upper light shard variant - uses same masks and reveal but
+   positioned higher above the main beam so it sweeps across earlier. */
+.about-light-beam.about-light-beam--thin {
+  right: -520px;
+  top: -700px; /* higher than the main beam */
+  width: 1600px; /* a bit narrower so it reads thinner */
+  opacity: 0; /* start invisible; will be animated in */
+  transform: rotate(10deg) translateY(-14%);
+  filter: blur(20px) saturate(130%);
+}
+
+/* (no explicit .about-light-beam--thin.beam-visible rule needed; GSAP
+   controls final opacity to avoid instant jumps) */
+/* responsive overrides removed: beam is same size/placement on all screens */
+
+.about-shard {
+  position: absolute;
+  clip-path: polygon(50% 0%, 100% 80%, 0% 100%);
+  display: block;
+  object-fit: cover;
+}
+
+.about-shard-1 {
+  width: 120px;
+  height: 160px;
+  top: 10%;
+  right: 10%;
+  background: linear-gradient(135deg, #ffce64, #f47f3c, #ed4998);
+  transform: rotate(25deg);
+  opacity: 0.7;
+}
+.about-shard-2 {
+  width: 80px;
+  height: 110px;
+  top: 55%;
+  right: 5%;
+  background: linear-gradient(135deg, #403afb, #ed4998, #f47f3c);
+  transform: rotate(-40deg);
+  opacity: 0.6;
+}
+.about-shard-3 {
+  width: 60px;
+  height: 85px;
+  top: 30%;
+  left: 5%;
+  background: linear-gradient(135deg, #ed4998, #f47f3c, #ffce64);
+  transform: rotate(60deg);
+  opacity: 0.5;
+}
+
+/* Who are we */
+.about-content {
+  max-width: 780px;
+  /* create a large, responsive gap between the who/are we block and the cards
+     on large screens this can grow to feel like 'half a section' while still
+     staying reasonable on small viewports */
+  margin: 0 auto clamp(200px, 34vh, 560px);
+  /* match horizontal padding to the cards so text doesn't touch the edges */
+  padding: 0 clamp(40px, 4.5vw, 64px);
+  text-align: left;    /* keep text left-aligned inside the centered block */
+}
+
+/* Scroll reveal: start slightly lower and invisible, then slide up and fade in */
+.about-content {
+  opacity: 0;
+  transform: translateY(22px);
+  /* slightly slower reveal for a calmer entrance */
+  transition: transform 920ms cubic-bezier(.16,.84,.44,1), opacity 920ms ease;
+}
+.about-content.about-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-content, .about-content.about-visible { transition: none; transform: none; opacity: 1; }
+}
+
+.about-heading {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  font-size: clamp(36px, 4vw, 57px);
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  color: #ffffff;
+  margin: 0 0 20px;
+}
+
+.about-body {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  /* slightly reduced from 18–32 to 16–28 so the paragraph reads a bit smaller */
+  font-size: clamp(16px, 2vw, 28px);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: 0.4px;
+  color: #f7f7f7;
+  margin: 0;
+}
+
+/* Mission / Vision cards */
+.mission-vision-grid {
+  display: grid;
+  /* keep each card from growing too wide while remaining responsive */
+  /* require a slightly larger minimum so cards keep their box proportions
+    and will collapse to a single column earlier on narrow viewports */
+  grid-template-columns: repeat(2, minmax(360px, 1fr));
+  /* responsive gap so spacing increases on larger viewports for better breathing */
+  /* increased horizontal & vertical gap so cards have more breathing room */
+  gap: clamp(48px, 6vw, 120px);
+  /* add a generous top margin so the mission/vision cards sit further
+    down the section away from the 'Who are we?' content; increase
+    values so cards (and the decorative beam inside this grid) move
+    lower on all viewports */
+  margin: clamp(160px, 24vh, 420px) auto 0;
+  max-width: 1100px;
+  justify-items: center; /* center cards inside their grid cells so they don't stretch */
+  position: relative;
+  z-index: 2;
+}
+
+.mv-card {
+  /* refined glass card with subtle depth and an interactive hover lift */
+  background: linear-gradient(180deg, rgba(18,24,34,0.62), rgba(8,12,20,0.48));
+  border-radius: 18px;
+  padding: clamp(40px, 4vw, 72px) clamp(44px, 5vw, 72px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 20px 60px rgba(6,10,14,0.38), inset 0 -8px 30px rgba(8,12,20,0.06);
+  /* start slightly lower and invisible; reveal on scroll with a subtle lift */
+  opacity: 0;
+  transform: translateY(22px) translateZ(0);
+  /* slightly longer reveal: increase duration for a calmer entrance */
+  transition: transform 900ms cubic-bezier(.16,.84,.44,1),
+              opacity 900ms cubic-bezier(.16,.84,.44,1),
+              box-shadow 600ms cubic-bezier(.2,.9,.3,1),
+              backdrop-filter 600ms ease;
+  will-change: transform, opacity;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 520px; /* cap card width so it keeps a squarish proportion */
+}
+
+/* soft colored wash that sits above the card background to add depth and
+   visual interest. Uses mix-blend-mode to tint without obscuring text. */
+.mv-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 15% 15%, rgba(237,73,152,0.12) 0%, rgba(244,127,60,0.08) 20%, rgba(68,92,140,0.06) 40%, transparent 60%);
+  mix-blend-mode: overlay;
+  opacity: 0.9;
+  transition: opacity 720ms ease, transform 720ms cubic-bezier(.16,.84,.44,1);
+}
+
+/* when the card becomes visible (added by JS observer) fade up into place */
+.mv-card.mv-visible {
+  opacity: 1;
+  transform: translateY(0) translateZ(0);
+}
+
+/* Hover/focus lift & glow to make the cards feel interactive and tactile */
+.mv-card:hover, .mv-card:focus-within {
+  transform: translateY(-6px) translateZ(0);
+  box-shadow: 0 36px 90px rgba(6,10,14,0.46), inset 0 -8px 36px rgba(8,12,20,0.06);
+}
+.mv-card:hover::after, .mv-card:focus-within::after { transform: scale(1.04); opacity: 1; }
+
+.mv-title {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  /* increased for better readability */
+  /* make mission/vision titles more prominent across viewports */
+  font-size: clamp(28px, 4.2vw, 52px);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  text-shadow: 0 6px 18px rgba(0,0,0,0.6);
+  margin: 0 0 8px;
+  line-height: 1.08;
+}
+
+.mv-body {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  /* match project description sizing: slightly larger and tighter line-height */
+  font-size: clamp(16px, 1.6vw, 22px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.2px;
+  color: rgba(235,245,255,0.98);
+  margin: 0;
+  opacity: 0.98;
+}
+
+/* small visual accent under titles to improve hierarchy */
+.mv-divider {
+  width: 56px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(114,173,255,0.95), rgba(106,92,255,0.9));
+  box-shadow: 0 8px 20px rgba(86,110,220,0.06);
+  margin-top: 8px;
+}
+
+.mv-card::before {
+  /* soft sheen to give the surface a premium feel */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255,255,255,0.015), rgba(0,0,0,0));
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+  transition: opacity 280ms;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-card, .mv-card:hover { transition: none; transform: none; }
+  .mv-card::before { transition: none; }
+}
+
+@media (max-width: 900px) {
+  .about { padding: 100px 32px 140px; }
+  /* keep cards stacked but constrained so they don't become edge-to-edge wide
+     on smaller viewports — center them and reduce internal padding for balance */
+  .mission-vision-grid { 
+    grid-template-columns: 1fr;
+    /* slightly narrower max so stacked cards visually match desktop proportions */
+    max-width: 720px;
+    margin: clamp(40px, 10vh, 160px) auto 0;
+    padding: 0 20px; /* inner gutter so cards don't touch the viewport edge */
+  }
+
+  .mv-card {
+    max-width: 680px;
+    margin: 0 auto; /* center each stacked card */
+    padding: clamp(20px, 4vw, 40px); /* slightly smaller padding on mobile */
+  }
+
+  /* Match the mobile horizontal padding for the who/are we block to the
+     cards so spacing feels consistent on narrow viewports. */
+  .about-content {
+    padding: 0 clamp(20px, 4vw, 40px);
+  }
+}

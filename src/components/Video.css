@@ -1,0 +1,57 @@
+.video-section {
+  /* narrower side padding so the video can extend wider on large viewports */
+  padding: 48px 48px clamp(72px, 8vw, 160px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* extra space below the video so Projects sits further down */
+  padding-bottom: 88px;
+}
+
+.video-wrap {
+  width: 100%;
+  /* extend wider: allow up to 1200px on large screens */
+  max-width: 1200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* allow absolutely positioned decorative shards inside the wrap */
+.video-wrap { position: relative; }
+
+.video-el { position: relative; z-index: 2; }
+
+.video-shard {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.95;
+  filter: blur(10px) saturate(120%);
+  z-index: 1;
+  transform-origin: center center;
+}
+
+.video-shard--tl { left: -4vw; top: -3vw; width: clamp(80px, 10vw, 220px); transform: rotate(-12deg); }
+.video-shard--br { right: -4vw; bottom: -6vw; width: clamp(90px, 12vw, 260px); transform: rotate(24deg); }
+
+/* hide decorative shards on very small screens to avoid layout noise */
+@media (max-width: 520px) {
+  .video-shard { display: none; }
+}
+
+.video-el {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  /* remove curved edges as requested */
+  border-radius: 0;
+  background: #000;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .video-section { padding: 36px 24px 48px; }
+  .video-el { border-radius: 0; }
+  /* slightly larger gap below video on small screens */
+  .video-section { padding-bottom: 56px; }
+}

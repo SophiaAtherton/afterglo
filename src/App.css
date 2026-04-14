@@ -1,0 +1,44 @@
+/* ─── Google Fonts import for fallback (Forma DJR Deck is proprietary, use system stack) ─── */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  /* Forma DJR Deck is a commercial font; fall back to DM Sans which is similarly geometric */
+  font-family: 'Forma DJR Deck', 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  /* Body text should be Regular (400) */
+  font-weight: 400;
+}
+
+/* Ensure headings use the Medium weight */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Forma DJR Deck', 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500;
+}
+
+/* Main site wrapper */
+.main-site {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease 0.1s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  pointer-events: none;
+}
+
+.main-site.main-site-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}

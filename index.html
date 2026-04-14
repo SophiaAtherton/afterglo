@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Afterglo — Local Preview</title>
+    <meta name="description" content="Local preview of Afterglo without Vite" />
+
+    <!-- Add a quick flag so CSS can hide beams when JS is active. This runs
+         before other scripts/styles to avoid a flash of the fallback beam. -->
+    <script>document.documentElement.classList.add('has-js');</script>
+
+    <!-- Link local CSS so the page looks like the app when opened directly -->
+  <link rel="stylesheet" href="src/index.css" />
+  <link rel="stylesheet" href="src/App.css" />
+  <link rel="stylesheet" href="src/components/Intro.css" />
+  <link rel="stylesheet" href="src/components/Nav.css" />
+  <link rel="stylesheet" href="src/components/Hero.css" />
+  <link rel="stylesheet" href="src/components/About.css" />
+  <link rel="stylesheet" href="src/components/Projects.css" />
+  <link rel="stylesheet" href="src/components/Footer.css" />
+  <link rel="stylesheet" href="src/components/Video.css" />
+
+  <style id="local-carousel-styles">
+    /* Inline carousel visuals for the file-open preview */
+    .carousel { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    /* slower, smoother fade for a more gentle crossfade */
+    .carousel-slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 1200ms cubic-bezier(.16,.84,.44,1); will-change: opacity; }
+    .carousel-slide.active { opacity: 1; }
+    .carousel .project-main-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  </style>
+
+  <!-- Local preview override: mirrors the updated hero styles so file-open
+       preview shows the current layout even if the browser cached the external CSS. -->
+  <style id="local-override-hero">
+    .hero-content { gap: 10px; max-width: 720px; padding-left: clamp(24px,4.5vw,48px); transform: translateY(clamp(4px,2.5vh,12px)); }
+    .hero-heading .hh-line { line-height: 0.96; }
+    .hero-heading { gap: 2px; }
+  .hero-heading .hh-large { font-size: clamp(40px,6.5vw,88px); }
+  .hero-heading .hh-medium { font-size: clamp(40px,6.5vw,88px); }
+  .hero-heading .hh-small { font-size: clamp(34px,6.5vw,64px); }
+
+    @media (min-width:1100px){
+  .hero-heading{display:grid; grid-template-columns:minmax(240px,48%) minmax(240px,52%); gap:4px 12px}
+  .hero-heading .hh-line:nth-child(1){grid-column:1;grid-row:1}
+  .hero-heading .hh-line:nth-child(2){grid-column:1;grid-row:2}
+  .hero-heading .hh-line:nth-child(3){grid-column:2;grid-row:2;align-self:center; transform: translate(-48%,6px); white-space:nowrap}
+  .hero-heading .hh-line:nth-child(4){grid-column:2;grid-row:3;font-size:clamp(34px,6.5vw,64px); transform: translateX(-40%)}
+  .hero-heading .hh-line:nth-child(5){grid-column:1 / -1; grid-row:4}
+    }
+
+  /* CTA hover/focus interactions for local preview */
+  .hero-cta-text, .hero-preview-card, .hero-preview-card img, .hero-arrow { cursor: pointer !important; }
+  .hero-cta-row { margin-top: clamp(20px, 4.5vw, 48px); }
+  .hero-cta-text { transition: transform 220ms cubic-bezier(.16,.84,.44,1), color 200ms ease; }
+  .hero-cta-text:hover, .hero-cta-text:focus { transform: translateY(-6px) scale(1.02); color: #fff; }
+
+  .hero-preview-card { transition: transform 220ms cubic-bezier(.16,.84,.44,1), box-shadow 220ms ease; }
+  .hero-preview-card:hover, .hero-preview-card:focus { transform: translateY(-8px) scale(1.04); box-shadow: 0 22px 48px rgba(0,0,0,0.6); }
+  .hero-preview-card img { transition: transform 420ms cubic-bezier(.16,.84,.44,1), filter 420ms ease; }
+  .hero-preview-card:hover img { transform: scale(1.06); filter: saturate(1.05) contrast(1.02); }
+  .hero-cta-text:focus-visible, .hero-preview-card:focus-visible { outline: 3px solid rgba(244,127,60,0.18); outline-offset: 6px; }
+
+    @media (min-width:1400px){
+      .hero-content{max-width:960px}
+  .hero-heading .hh-large{font-size:clamp(52px,8.5vw,120px)}
+  .hero-heading .hh-medium{font-size:clamp(52px,8.5vw,120px)}
+      .hero-heading{gap:4px}
+    }
+  </style>
+
+  <!-- Local preview override: larger mission/vision titles for parity -->
+  <style id="local-override-about">
+    .mv-title { font-size: clamp(28px, 4.2vw, 52px); font-weight: 500; }
+  </style>
+
+  <!-- Local preview override: make project title as large as the About heading -->
+  <style id="local-override-projects">
+    .project-name-overlay { font-size: clamp(36px, 4vw, 57px); font-weight: 500; }
+    /* Local preview: project location styling (match app styles) */
+    .project-location { display:flex; align-items:center; gap:12px; margin-top:12px; font-family:'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif; font-size: clamp(16px,1.6vw,22px); font-weight:500; color: rgba(255,255,255,0.92); letter-spacing:0.4px }
+    .project-location-pin { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; background: rgba(255,255,255,0.03); border-radius:50%; box-shadow: 0 2px 8px rgba(0,0,0,0.35); margin-right:6px }
+    .project-location-pin svg { width:18px; height:18px; color: rgba(255,255,255,0.95); }
+  </style>
+
+    <!-- React + ReactDOM UMD builds and Babel for in-browser JSX transpile -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- GSAP + plugins for smooth snapping (ScrollTrigger + ScrollToPlugin) -->
+    <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/gsap@3/dist/ScrollToPlugin.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Inline all components as JSX so the file can be opened directly without npm/Vite.
+         Note: this requires an internet connection for the CDN scripts above. -->
+    <script type="text/babel">
+
+  // Inline Intro component (restored from src/components/Intro.jsx)
+  // This splash runs before the main site and can be dismissed by scroll/click.
+  function Intro({ onDone }) {
+    const { useState, useEffect, useRef } = React;
+    const [phase, setPhase] = useState('idle'); // idle -> logo -> explode -> done
+    const scrollIntervalRef = useRef(null);
+
+    const IMAGE_POOL = [
+  'public/assets/geometric-01.png',
+  'public/assets/geometric-02.png',
+  'public/assets/geometric-03.png',
+  'public/assets/geometric-04.png',
+  'public/assets/geometric-06.png',
+  'public/assets/geometric-07.png',
+  'public/assets/geometric-08.png',
+    ];
+
+    // You can assign an explicit image to each shard by setting `src` here.
+    // If `src` is omitted, the code falls back to IMAGE_POOL[(id-1) % IMAGE_POOL.length].
+    const SHARDS = [
+  { id: 1,  cx: 50,  cy: 50,  tx: -46, ty: -30, rot: 15,  size: '2xl', color: '',        src: 'public/assets/geometric-01.png' },
+  { id: 2,  cx: 50,  cy: 50,  tx: 48,  ty: -35, rot: -25, size: '2xl',  color: '',    src: 'public/assets/geometric-03.png' },
+  { id: 3,  cx: 50,  cy: 50,  tx: -35, ty: 40,  rot: 20,  size: '2xl',  color: '',  src: 'public/assets/geometric-08.png' },
+  { id: 4,  cx: 50,  cy: 50,  tx: 40,  ty: 42,  rot: -10, size: '2xl',  color: '',    src: 'public/assets/geometric-02.png' },
+  { id: 5,  cx: 50,  cy: 50,  tx: -20, ty: -14, rot: 50,  size: 'md',  color: 'blur',    src: 'public/assets/geometric-06.png' },
+  { id: 6,  cx: 50,  cy: 50,  tx: 20,  ty: 48,  rot: -45, size: 'md',  color: '',  src: 'public/assets/geometric-06.png' },
+  { id: 7,  cx: 50,  cy: 50,  tx: -18, ty: 19,  rot: 0,  size: 'md',  color: 'blur',    src: 'public/assets/geometric-04.png' },
+  { id: 8,  cx: 50,  cy: 50,  tx: 33,  ty: -13, rot: -60, size: 'md',  color: 'blur',    src: 'public/assets/geometric-01.png' },
+  { id: 9,  cx: 50,  cy: 50,  tx: 10,  ty: -42, rot: 70,  size: '3xl',  color: '',  src: 'public/assets/geometric-07.png' },
+  { id: 10, cx: 50,  cy: 50,  tx: 8, ty: -20, rot: -35, size: 'md',  color: 'blur',    src: 'public/assets/geometric-02.png' },
+  { id: 11, cx: 50,  cy: 50,  tx: 20,  ty: 16,  rot: 80,  size: 'lg',  color: 'blur',    src: 'public/assets/geometric-04.png' },
+  { id: 12, cx: 50,  cy: 50,  tx: -13, ty: 44,  rot: -15, size: 'xl',  color: 'purple',  src: 'public/assets/geometric-03.png' },
+  { id: 13, cx: 50,  cy: 50,  tx: -40,  ty: 10, rot: 50,  size: 'lg',  color: 'blur',    src: 'public/assets/geometric-07.png' },
+  { id: 14, cx: 50,  cy: 50,  tx: 2,   ty: 19,  rot: 10,  size: 'sm',  color: 'blur',  src: 'public/assets/geometric-01.png' },
+  { id: 15, cx: 50,  cy: 50,  tx: -20, ty: -44, rot: -50, size: 'lg',  color: 'warm',    src: 'public/assets/geometric-02.png' },
+    ];
+
+    useEffect(() => {
+      const t1 = setTimeout(() => setPhase('logo'), 600);
+      const t2 = setTimeout(() => setPhase('explode'), 2000);
+      return () => { clearTimeout(t1); clearTimeout(t2); };
+    }, []);
+
+    useEffect(() => {
+      try { document.documentElement.classList.add('intro-active'); } catch (e) {}
+      return () => { try { document.documentElement.classList.remove('intro-active'); } catch (e) {} };
+    }, []);
+
+    const handleSwipeOrClick = () => {
+      if (phase === 'explode') {
+        try { document.documentElement.classList.add('no-scroll'); } catch (e) {}
+        try { document.documentElement.classList.add('intro-revealing'); } catch (e) {}
+        try { document.querySelector('.main-site')?.classList.add('main-site-locked'); } catch (e) {}
+
+        if (scrollIntervalRef.current == null) {
+          let tries = 0;
+          scrollIntervalRef.current = setInterval(() => {
+            try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (er) {}
+            tries += 1;
+            if (tries > 12 && scrollIntervalRef.current) {
+              clearInterval(scrollIntervalRef.current);
+              scrollIntervalRef.current = null;
+            }
+          }, 40);
+        }
+
+        setPhase('done');
+        setTimeout(() => {
+          onDone && onDone();
+          try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (er) {}
+
+          const ensureHeroTop = () => {
+            try {
+              const hero = document.getElementById('hero');
+              if (hero) hero.scrollIntoView({ behavior: 'auto', block: 'start' });
+              else window.scrollTo(0, 0);
+            } catch (e) {}
+          };
+          ensureHeroTop();
+          setTimeout(ensureHeroTop, 50);
+          setTimeout(ensureHeroTop, 150);
+
+          setTimeout(() => {
+            if (scrollIntervalRef.current) { clearInterval(scrollIntervalRef.current); scrollIntervalRef.current = null; }
+            try { document.documentElement.classList.remove('no-scroll'); } catch (e) {}
+            try { document.documentElement.classList.remove('intro-revealing'); } catch (e) {}
+            try { document.querySelector('.main-site')?.classList.remove('main-site-locked'); } catch (e) {}
+            try { document.documentElement.classList.remove('intro-active'); } catch (e) {}
+          }, 500);
+        }, 800);
+      }
+    };
+
+    useEffect(() => {
+      let startY = 0;
+      const onTouchStart = (e) => { startY = e.touches[0].clientY; };
+      const onTouchEnd = (e) => {
+        if (e.changedTouches[0].clientY < startY - 40) {
+          try { document.documentElement.classList.add('no-scroll'); } catch (er) {}
+          try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (er) {}
+          handleSwipeOrClick();
+        }
+      };
+      const onWheel = (e) => {
+        if (phase === 'explode' && e.deltaY > 30) {
+          e.preventDefault();
+          try { document.documentElement.classList.add('no-scroll'); } catch (er) {}
+          try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (er) {}
+          handleSwipeOrClick();
+        }
+      };
+
+      window.addEventListener('touchstart', onTouchStart, { passive: true });
+      window.addEventListener('touchend', onTouchEnd, { passive: true });
+      window.addEventListener('wheel', onWheel, { passive: false });
+      return () => {
+        window.removeEventListener('touchstart', onTouchStart);
+        window.removeEventListener('touchend', onTouchEnd);
+        window.removeEventListener('wheel', onWheel);
+      };
+    }, [phase]);
+
+    return (
+      <div
+        className={`intro-root ${phase === 'done' ? 'intro-exit' : ''}`}
+        onClick={handleSwipeOrClick}
+      >
+        <div className="intro-bg-glow" />
+
+        <div className={`shards-container ${phase === 'explode' || phase === 'done' ? 'shards-exploded' : ''}`}>
+          {SHARDS.map((s) => {
+            const imgSrc = s.src || IMAGE_POOL[(s.id - 1) % IMAGE_POOL.length];
+            const isBlur = !!s.blur || s.color === 'blur';
+            const colorName = isBlur ? (s.baseColor || 'warm') : s.color;
+            const blurClass = isBlur ? ` shard-blur shard-${colorName}-blur` : '';
+            return (
+              <span
+                key={s.id}
+                className={`shard shard-${colorName} shard-${s.size}${blurClass}`}
+                style={{
+                  '--tx': `${s.tx}vw`,
+                  '--ty': `${s.ty}vh`,
+                  '--rot': `${s.rot}deg`,
+                  '--delay': `${(s.id * 0.05).toFixed(2)}s`,
+                }}
+              >
+                <img src={imgSrc} alt={`shard-${s.id}`} />
+                <span className="shard-overlay" aria-hidden="true" />
+              </span>
+            );
+          })}
+        </div>
+
+        <div className={`intro-logo-wrap ${phase === 'logo' || phase === 'explode' ? 'logo-visible' : ''}`}>
+          <img
+            src="https://cdn.codia.ai/figma/Zv3QMnQHTS2c1JRkM2S14Z/img-3de2e2aa8f669c62.png"
+            alt="Afterglo"
+            className="intro-logo-img"
+          />
+          <p className="intro-collective">C O L L E C T I V E</p>
+        </div>
+
+        <div className={`intro-scroll-hint ${phase === 'explode' ? 'hint-visible' : ''}`}>
+          <span>Scroll to learn</span>
+          <svg width="16" height="24" viewBox="0 0 16 24" fill="none">
+            <path d="M8 2L8 22M8 22L2 16M8 22L14 16" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+      // Nav component
+      function Nav() {
+        const scrollTo = (id) => {
+          document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        };
+
+          return (
+            <nav className="nav">
+              <div className="nav-inner">
+                <img
+                  src="public/assets/logo-white-colour-star.png"
+                  alt="Afterglo"
+                  className="nav-logo"
+                />
+                <div className="nav-links">
+                  <button onClick={() => scrollTo('contact')} className="nav-link">Contact</button>
+                </div>
+              </div>
+            </nav>
+          );
+      }
+
+      // Hero component
+      function Hero() {
+        const SHARD_POSITIONS = [
+          // use the same cx/cy + tx/ty convention as the first shard for consistency
+          { id: 1,  cx: 50,  cy: 50,  tx: -100, ty: -40, rot: 15,  size: 'xl', color: 'warm',  src: 'public/assets/geometric-01.png' },
+          { id: 2,  cx: 95,  cy: 2,   tx: -50,  ty: 8,   rot: -30, size: 'xl',  color: 'pink',  src: 'public/assets/geometric-08.png' },
+          { id: 3,  cx: -3,  cy: 45,  tx: 10,  ty: -60,   rot: 20,  size: 'xl',  color: '', src: 'public/assets/geometric-06.png' },
+         { id: 4,  cx: -3,  cy: 45,  tx: -40,  ty: 25,   rot: -10,  size: '2xl',  color: '', src: 'public/assets/geometric-03.png' },
+          { id: 5,  cx: 40,  cy: 75,  tx: 9,  ty: -5,   rot: 40, size: 'xl',  color: 'purple', src: 'public/assets/geometric-02.png' },
+        ];
+
+        const scrollToProjects = () => {
+          document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        return (
+          <section className="hero panel">
+            <div className="hero-bg-glow" />
+            {/* Center ring for inline preview (transparent center, pink/orange rings) */}
+            <div className="hero-ring-center" aria-hidden="true" />
+
+            <div className="hero-shards" aria-hidden="true">
+              {SHARD_POSITIONS.map((s) => {
+                // size mapping supports both numeric px sizes and named tokens
+                // note: '2xl' is the larger token — ensure keys are correct
+                const SIZE_MAP = { sm: 64, md: 96, lg: 120, xl: 160, '2xl': 240 };
+                const sizePx = typeof s.size === 'string' ? (SIZE_MAP[s.size] || 96) : s.size;
+
+                const sizeClass = typeof s.size === 'string' ? `shard-${s.size}`
+                  : sizePx >= 240 ? 'shard-2xl'
+                  : sizePx >= 160 ? 'shard-xl'
+                  : sizePx >= 96 ? 'shard-lg'
+                  : sizePx >= 64 ? 'shard-md'
+                  : 'shard-sm';
+
+                const isBlur = !!s.blur || s.color === 'blur';
+                const blurClass = isBlur ? ' shard-blur' : '';
+
+                // support both center-offset (cx/cy + tx/ty) and absolute (top/left/right)
+                // Special-case: keep shard id 4 visible above the next section by
+                // rendering it as a fixed, top-layer element. This prevents it
+                // being clipped or hidden when it extends past the hero.
+                const isTopLayer = s.topLayer === true || s.id === 4;
+
+                let style = {};
+                if (isTopLayer) {
+                  // Fixed-position uses explicit pixel sizes mapped from the
+                  // size token so the visual scale remains consistent. For the
+                  // special left-side shard (id === 4) we still nudge it into
+                  // the viewport, but use the token-derived size (sizePx)
+                  // instead of a full-width clamp so changing the size token
+                  // affects the visual size as expected.
+                  if (s.id === 4) {
+                    // The left nudge must keep the shard partially visible on
+                    // a variety of viewport sizes. Use a smaller negative vw
+                    // offset so the token-derived sizePx actually appears in
+                    // the viewport instead of being fully off-screen.
+                    // Temporarily place shard 4 more visibly so it's easy to
+                    // spot during verification. If this looks good, we can
+                    // nudge it back to a more off-canvas position.
+                    style = {
+                      position: 'fixed',
+                      left: '8px',
+                      top: '80vh',
+                      width: `${sizePx}px`,
+                      height: `${sizePx * 1.35}px`,
+                      transform: `rotate(${s.rot}deg)`,
+                      transformOrigin: 'center center',
+                      zIndex: 9999,
+                      pointerEvents: 'none',
+                    };
+                  } else {
+                    // Use calc(left + tx) so large translate values (vw) do not
+                    // push other fixed shards off-screen — the shard will be placed
+                    // relative to viewport coordinates.
+                    style = {
+                      position: 'fixed',
+                      left: `calc(${s.cx}% + ${s.tx || 0}vw)`,
+                      top: `calc(${s.cy}% + ${s.ty || 0}vh)`,
+                      width: `${sizePx}px`,
+                      height: `${sizePx * 1.35}px`,
+                      transform: `rotate(${s.rot}deg)`,
+                      transformOrigin: 'center center',
+                      zIndex: 20,
+                      pointerEvents: 'none',
+                    };
+                  }
+                } else if (s.cx !== undefined && s.cy !== undefined) {
+                  // Do not set explicit width/height here — rely on the
+                  // `.shard-*` CSS classes for sizing so theme tokens control
+                  // the shard dimensions. Keep positioning and rotation.
+                  style = {
+                    left: `${s.cx}%`,
+                    top: `${s.cy}%`,
+                    transform: `translate(${s.tx || 0}vw, ${s.ty || 0}vh) rotate(${s.rot}deg)`,
+                  };
+                } else {
+                  style = {
+                    top: s.top,
+                    left: s.left,
+                    right: s.right,
+                    transform: `rotate(${s.rot}deg)`,
+                  };
+                }
+
+                return (
+                  <span
+                    key={s.id}
+                    className={`shard hero-shard shard-${s.color} ${sizeClass}${blurClass}`}
+                    style={style}
+                  >
+                    <img
+                      src={s.src || 'https://cdn.codia.ai/figma/Zv3QMnQHTS2c1JRkM2S14Z/img-17137916405bc7b8.png'}
+                      alt="decor"
+                      aria-hidden="true"
+                    />
+                    <span className="shard-overlay" />
+                  </span>
+                );
+              })}
+            </div>
+
+            <div className="hero-content">
+              <h1 className="hero-heading">
+                <span className="hh-line hh-small">Take a</span>
+                <span className="hh-line hh-large">Step</span>
+                <span className="hh-line hh-medium">Out Of</span>
+                <span className="hh-line hh-small">the</span>
+                <span className="hh-line hh-large">Ordinary</span>
+              </h1>
+
+              <div className="hero-cta-row">
+                <button className="hero-cta-text" onClick={scrollToProjects}>
+                  Jump to our current project
+                </button>
+                <div className="hero-preview-cards">
+                  <div
+                      className="hero-preview-card"
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Jump to current project"
+                      onClick={scrollToProjects}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scrollToProjects(); } }}
+                  >
+                      <img
+                        src="public/assets/exhibition-1.jpg"
+                        alt="Project preview 1"
+                      />
+                    </div>
+                  <button className="hero-arrow" onClick={scrollToProjects} aria-label="Next">
+                    <svg width="12" height="22" viewBox="0 0 12 22" fill="none">
+                      <path d="M1 1L11 11L1 21" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      // Video component (inline preview)
+      function Video() {
+        const videoRef = React.useRef(null);
+
+        React.useEffect(() => {
+          const v = videoRef.current || window.__videoEl;
+          if (!v) return;
+
+          // Create a canvas for capture (shared for temp video)
+          const canvas = document.createElement('canvas');
+
+          // Helper: capture a frame from a temporary offscreen video at `time`.
+          const captureFrameFromSrcAt = (src, time) => new Promise((resolve) => {
+            try {
+              const tmp = document.createElement('video');
+              tmp.muted = true;
+              tmp.preload = 'auto';
+              tmp.crossOrigin = 'anonymous';
+              tmp.src = src;
+
+              const cleanupTmp = () => {
+                try { tmp.removeEventListener('loadedmetadata', onTmpLoaded); tmp.removeEventListener('seeked', onTmpSeeked); } catch (e) {}
+                try { tmp.src = ''; } catch (e) {}
+              };
+
+              const onTmpLoaded = () => {
+                try { tmp.currentTime = Math.min(time, tmp.duration || time); } catch (e) { /* ignore */ }
+              };
+
+              const onTmpSeeked = () => {
+                try {
+                  const width = tmp.videoWidth || 1280;
+                  const height = tmp.videoHeight || Math.round((width * 9) / 16);
+                  canvas.width = width;
+                  canvas.height = height;
+                  const ctx = canvas.getContext('2d');
+                  ctx.drawImage(tmp, 0, 0, width, height);
+                  const data = canvas.toDataURL('image/png');
+                  cleanupTmp();
+                  resolve(data);
+                } catch (e) {
+                  cleanupTmp();
+                  resolve(null);
+                }
+              };
+
+              tmp.addEventListener('loadedmetadata', onTmpLoaded);
+              tmp.addEventListener('seeked', onTmpSeeked);
+
+              // If metadata already available, try to set time immediately
+              if (tmp.readyState >= 1) {
+                try { tmp.currentTime = Math.min(time, tmp.duration || time); } catch (e) {}
+              }
+            } catch (e) { resolve(null); }
+          });
+
+          // When main video metadata loads, spawn the temp video to capture
+          const onLoaded = async () => {
+            try {
+              const target = v.duration && v.duration > 33 ? 33 : Math.min(1, Math.floor(v.duration / 2) || 0);
+              const src = v.currentSrc || (v.querySelector && (v.querySelector('source')?.src)) || v.src;
+              if (!src) return;
+              const data = await captureFrameFromSrcAt(src, target);
+              if (data) v.setAttribute('poster', data);
+            } catch (e) {}
+          };
+
+          v.addEventListener('loadedmetadata', onLoaded);
+
+          return () => {
+            try { v.removeEventListener('loadedmetadata', onLoaded); } catch (e) {}
+          };
+        }, []);
+
+        return (
+          <section className="video-section panel" id="video">
+            <div className="video-wrap">
+              {/* decorative blurred shards behind the video */}
+              <img src="public/assets/geometric-04.png" alt="" aria-hidden="true" className="video-shard video-shard--tl shard-blur" />
+              <img src="public/assets/geometric-07.png" alt="" aria-hidden="true" className="video-shard video-shard--br shard-blur" />
+              <video ref={videoRef} className="video-el" controls preload="metadata" poster="public/assets/placeholder.png" aria-label="Afterglo project video">
+                <source src="public/assets/design-for-play-video.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </section>
+        );
+      }
+
+      // About component with scroll-triggered reveal for the content
+      function About() {
+        // Decorative shards for the About section (match Hero shard styling)
+        const ABOUT_SHARDS = [
+     
+          { id: 2, cx: 6,  cy: 5, tx: -52,  ty: 1, rot: 90, size: '2xl', color: '', src: 'public/assets/geometric-08.png' },
+           { id: 3, cx: 6,  cy: 15, tx: 39,  ty: 1, rot: 15, size: '2xl', color: '', src: 'public/assets/geometric-01.png' },
+          { id: 4, cx: 6,  cy: 22, tx: -32,  ty: 30, rot: 30, size: 'xl', color: 'blur', src: 'public/assets/geometric-07.png' },
+          { id: 5, cx: 6,  cy: 22, tx: 24,  ty: 74, rot: 30, size: 'lg', color: 'blur', src: 'public/assets/geometric-01.png' },
+        ];
+
+        const contentRef = React.useRef(null);
+        const sectionRef = React.useRef(null);
+        const [visible, setVisible] = React.useState(false);
+
+        React.useEffect(() => {
+          const el = contentRef.current;
+          if (!el) return;
+
+          // reveal observer for the content (toggle blur on enter/leave)
+          const heroEl = typeof document !== 'undefined' ? document.querySelector('.hero') : null;
+          const blurObs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              const isVisible = entry.isIntersecting;
+              setVisible(isVisible);
+              try {
+                if (!heroEl) return;
+                if (isVisible) heroEl.classList.add('hero--blurred');
+                else heroEl.classList.remove('hero--blurred');
+              } catch (e) {}
+            });
+          }, { threshold: 0.5, rootMargin: '0px 0px -30% 0px' });
+          blurObs.observe(el);
+
+          return () => {
+            try { if (heroEl) heroEl.classList.remove('hero--blurred'); } catch (e) {}
+            blurObs.disconnect();
+          };
+        }, []);
+
+        // Use a timed reveal in the inline preview triggered by the card
+        // IntersectionObserver. This mirrors the app behaviour: when the cards
+        // appear we perform a slow fromTo GSAP tween that animates the CSS
+        // variable --beam-mask and opacity from 0 -> final over a few seconds.
+        React.useEffect(() => {
+          const section = sectionRef.current;
+          if (!section) return;
+          const beams = Array.from(section.querySelectorAll('.about-light-beam'));
+          if (!beams.length) return;
+
+          // initialize masks at 0 so reveal tweens can be explicit
+          beams.forEach((b) => b.style.setProperty('--beam-mask', '0%'));
+
+          // thin-beam early reveal: because the thin beam sits higher on the
+          // page we start its reveal earlier using a separate observer with a
+          // positive top rootMargin. The card observer will still trigger the
+          // full reveal for the main beam.
+          section._thinRevealBeams = () => {
+            const gsap = window.gsap;
+            const thinNow = section.querySelector('.about-light-beam.about-light-beam--thin');
+            if (!thinNow) return;
+            if (!gsap) {
+              thinNow.classList.add('beam-visible');
+              thinNow.dataset.revealed = 'true';
+              return;
+            }
+            if (!thinNow.dataset.revealed) {
+              thinNow.style.setProperty('--beam-mask', '0%');
+              try {
+                gsap.fromTo(thinNow, { '--beam-mask': '0%', opacity: 0, filter: 'blur(24px) saturate(110%)' }, { '--beam-mask': '100%', opacity: 0.95, filter: 'blur(5px) saturate(165%)', duration: 2.6, ease: 'power3.out' });
+              } catch (e) {
+                thinNow.style.setProperty('--beam-mask', '100%');
+                thinNow.style.opacity = '0.95';
+                thinNow.style.filter = 'blur(5px) saturate(165%)';
+              }
+              thinNow.dataset.revealed = 'true';
+            }
+          };
+
+          // main reveal function used by the card observer
+          section._revealBeams = () => {
+            const gsap = window.gsap;
+            const main = section.querySelector('.about-light-beam:not(.about-light-beam--thin)') || section.querySelector('.about-light-beam');
+            if (!main) return;
+
+            if (!gsap) {
+              main.classList.add('beam-visible');
+              return;
+            }
+
+            try {
+              main.style.setProperty('--beam-mask', '0%');
+              gsap.fromTo(main, { '--beam-mask': '0%', opacity: 0, filter: 'blur(20px) saturate(120%)' }, { '--beam-mask': '100%', opacity: 1, filter: 'blur(6px) saturate(165%)', duration: 3.2, ease: 'power3.out' });
+            } catch (e) {
+              main.style.setProperty('--beam-mask', '100%');
+              main.style.opacity = '1';
+              main.style.filter = 'blur(6px) saturate(165%)';
+            }
+          };
+
+          // Create a thin-beam observer so the thin beam begins earlier.
+          const thinObs = new IntersectionObserver((entries, o) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                if (section._thinRevealBeams) section._thinRevealBeams();
+                o.disconnect();
+              }
+            });
+          }, { root: null, rootMargin: '360px 0px -80px 0px', threshold: 0 });
+
+          thinObs.observe(section);
+
+          // cleanup
+          return () => { if (section._revealBeams) delete section._revealBeams; if (typeof thinObs !== 'undefined') thinObs.disconnect(); if (section._thinRevealBeams) delete section._thinRevealBeams };
+        }, []);
+
+        // Reveal observer for mission/vision cards so the standalone HTML
+        // preview (which doesn't import the compiled `src` components)
+        // will also add the `.mv-visible` class to each card when it
+        // scrolls into view.
+        React.useEffect(() => {
+          const section = sectionRef.current;
+          if (!section) return;
+
+          const cards = Array.from(section.querySelectorAll('.mv-card'));
+          if (!cards.length) return;
+
+          // Toggle card visibility on enter/leave so the cards animate out when
+          // the user scrolls past them and return when scrolling back up.
+          let inlineBeamRevealed = false;
+          const cardObs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('mv-visible');
+                // reveal beams only once when cards first appear
+                if (!inlineBeamRevealed && section._revealBeams) {
+                  section._revealBeams();
+                  inlineBeamRevealed = true;
+                }
+              } else {
+                entry.target.classList.remove('mv-visible');
+              }
+            });
+
+            try {
+              const anyVisible = Array.from(section.querySelectorAll('.mv-card')).some((c) => c.classList.contains('mv-visible'));
+              if (anyVisible) section.classList.add('beams-visible');
+              else section.classList.remove('beams-visible');
+            } catch (e) {}
+          }, { threshold: 0.5 });
+
+          cards.forEach((c) => cardObs.observe(c));
+          return () => cardObs.disconnect();
+        }, []);
+
+        
+
+        return (
+          <section className="about panel" ref={sectionRef}>
+            <div className="about-ring-center" aria-hidden="true" />
+            <div className="about-shards" aria-hidden="true">
+              {ABOUT_SHARDS.map((s) => {
+                const SIZE_MAP = { sm: 64, md: 96, lg: 120, xl: 160, '2xl': 240 };
+                const sizePx = typeof s.size === 'string' ? (SIZE_MAP[s.size] || 96) : s.size;
+                const sizeClass = typeof s.size === 'string' ? `shard-${s.size}`
+                  : sizePx >= 240 ? 'shard-2xl'
+                  : sizePx >= 160 ? 'shard-xl'
+                  : sizePx >= 96 ? 'shard-lg'
+                  : sizePx >= 64 ? 'shard-md'
+                  : 'shard-sm';
+
+                const style = {
+                  left: `${s.cx}%`,
+                  top: `${s.cy}%`,
+                  transform: `translate(${s.tx || 0}vw, ${s.ty || 0}vh) rotate(${s.rot}deg)`,
+                };
+
+                return (
+                  <span
+                    key={s.id}
+                    className={`about-shard shard hero-shard shard-${s.color} ${sizeClass}`}
+                    style={style}
+                  >
+                    <img src={s.src} alt="" aria-hidden="true" />
+                  </span>
+                );
+              })}
+
+            </div>
+
+            <div ref={contentRef} className={`about-content ${visible ? 'about-visible' : ''}`}>
+              <h2 className="about-heading">Who are we?</h2>
+              <p className="about-body">
+                We are a collective that creates playful moments of light and colour,
+                transforming overlooked urban spaces and invite people to pause,
+                interact, and reconnect with their surroundings.
+              </p>
+            </div>
+
+            <div className="mission-vision-grid">
+        {/* decorative light beams positioned relative to the mission/vision grid
+          so they start beside the cards on all viewports */}
+  <img aria-hidden="true" src="public/assets/light-thin.png" className="about-light-beam about-light-beam--thin" />
+  <img aria-hidden="true" src="public/assets/light.png" className="about-light-beam" />
+              <div className="mv-card">
+                <h3 className="mv-title">Our Mission</h3>
+                <p className="mv-body">
+                  Our mission is to make cities more playful, human-centred places.
+                </p>
+                <p className="mv-body">
+                  Through light, colour, and interactive installations, we transform
+                  spaces into moments of curiosity and connection.
+                </p>
+                <p className="mv-body">
+                  We prioritise sustainable materials and community collaboration in
+                  everything we create.
+                </p>
+              </div>
+              <div className="mv-card">
+                <h3 className="mv-title">Our Vision</h3>
+                <p className="mv-body">
+                  Our vision is a future where cities are not only functional, but
+                  inspiring places to live, explore, and connect.
+                </p>
+                <p className="mv-body">
+                  We imagine urban environments filled with light, colour, and playful
+                  interventions that transform everyday spaces into shared experiences.
+                </p>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
+      // Projects component with inline carousel
+      function FeaturedCarouselInline({ images, name }) {
+        const [idx, setIdx] = React.useState(0);
+        const pausedRef = React.useRef(false);
+
+        React.useEffect(() => {
+          const id = setInterval(() => {
+            if (!pausedRef.current) setIdx((s) => (s + 1) % images.length);
+          }, 6000);
+          return () => clearInterval(id);
+        }, [images.length]);
+
+        return (
+          <div
+            className="carousel"
+            onMouseEnter={() => { pausedRef.current = true; }}
+            onMouseLeave={() => { pausedRef.current = false; }}
+            aria-roledescription="carousel"
+            aria-label={`${name} images`}
+          >
+            {images.map((src, i) => (
+              <div key={src} className={`carousel-slide ${i === idx ? 'active' : ''}`} aria-hidden={i === idx ? 'false' : 'true'}>
+                <img src={src} alt={i === idx ? `${name} image ${i + 1}` : ''} className="project-main-img" />
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      function Projects() {
+        const PROJECTS = [
+          {
+            id: 1,
+            name: 'Prism walkthrough',
+            description:
+              'A playful installation of light and refraction transforming Britomart square into a living prism. Walk through and see the shifting colours and unexpected reflections.',
+            location: 'Britomart Square, Auckland CBD',
+            images: ['public/assets/exhibition-1.jpg', 'public/assets/exhibition-2.jpg', 'public/assets/exhibition-3.jpg'],
+          },
+        ];
+
+        return (
+          <section className="projects panel" id="projects">
+            <div className="projects-shards" aria-hidden="true"></div>
+
+            <div className="projects-list">
+              {PROJECTS.map((p, i) => (
+                <article key={p.id} className={`project-card ${i % 2 === 1 ? 'project-card-reverse' : ''} ${p.id === 1 ? 'project-card--featured' : ''}`}>
+                  <div className={`project-image-wrap ${p.id === 1 ? 'project-image-wrap--large' : ''}`}>
+                    <div className="project-shard-badge">
+                      <img src="public/assets/geometric-08.png" alt="" className="project-shard-img" aria-hidden="true" />
+                    </div>
+                    {p.images ? <FeaturedCarouselInline images={p.images} name={p.name} /> : <img src={p.image} alt={p.name} className="project-main-img" />}
+                    <div className="project-name-overlay">{p.name}</div>
+                  </div>
+                  <div className="project-info">
+                    <p className="project-desc">{p.description}</p>
+                    {p.location && (
+                      <div className="project-location" aria-label={`Location: ${p.location}`}>
+                        <span className="project-location-pin" aria-hidden="true">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
+                          </svg>
+                        </span>
+                        {p.location}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      }
+
+      // Footer component
+  function Footer() {
+        const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        return (
+          <footer className="footer panel" id="contact">
+            <div className="footer-shards" aria-hidden="true">
+      
+            </div>
+
+            <div className="footer-content">
+              <div className="footer-contact">
+                <h2 className="footer-heading">Get in touch</h2>
+                <a href="mailto:hello@afterglo.co" className="footer-email">
+                  hello@afterglo.co
+                </a>
+              </div>
+
+              {/* Back-to-top button removed per request */}
+            </div>
+
+            <div className="footer-bottom">
+              <span className="footer-copy">
+                &copy; 2026 Afterglo Collective. All rights reserved.
+              </span>
+              <div className="footer-brand">
+                <a href="/" aria-label="Afterglo home" className="footer-logo-link">
+                  <img src="public/assets/logo-white-colour-star.png" alt="Afterglo logo" className="footer-logo" />
+                </a>
+              </div>
+            </div>
+          </footer>
+        );
+      }
+
+      // App component
+      function App() {
+        const [showMain, setShowMain] = React.useState(true);
+
+        // Snap-to-section logic removed per user request. Keep an empty
+        // effect to preserve the mount timing if needed later.
+        React.useEffect(() => {
+          // Intentionally empty: snapping disabled.
+        }, []);
+
+        return (
+          <>
+            <Intro onDone={() => setShowMain(true)} />
+
+            <div className={`main-site ${showMain ? 'main-site-visible' : ''}`}>
+              <Nav />
+              <Hero />
+              <About />
+              <Video />
+              <Projects />
+              <Footer />
+            </div>
+          </>
+        );
+      }
+
+      // Mount the app
+      const rootEl = document.getElementById('root');
+      ReactDOM.createRoot(rootEl).render(
+        <React.StrictMode>
+          <App />
+        </React.StrictMode>
+      );
+    </script>
+  </body>
+</html>

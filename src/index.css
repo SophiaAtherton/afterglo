@@ -1,0 +1,56 @@
+:root {
+  /* Use Forma DJR Deck as the primary UI font across the project. Fall back to system fonts if not available. */
+  font-family: 'Forma DJR Deck', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+/* Prevent any accidental horizontal scroll caused by large decorative
+   elements (beams, off-canvas shards). Keep vertical scrolling intact. */
+html, body {
+  overflow-x: hidden;
+}
+
+/* When we need to lock scrolling (for intro exit), add this class to html
+   to prevent touch and wheel scrolling while we snap to the main content. */
+html.no-scroll, body.no-scroll {
+  overflow: hidden !important;
+  touch-action: none !important;
+  -webkit-overflow-scrolling: auto !important;
+}
+
+/* While the intro is active we keep the main-site fixed underneath so
+   it doesn't contribute to document scrolling. The intro itself is a
+   fixed overlay and will animate away to reveal the main content. */
+html.intro-active .main-site {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  -webkit-overflow-scrolling: auto;
+}
+
+/* Also ensure body doesn't scroll while intro is active as a safety.
+   This keeps the viewport anchored to the top until the intro releases. */
+html.intro-active, html.intro-active body {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* explicit class applied to the main-site during the reveal animation
+   to clamp it to the viewport and ignore user scrolling until the
+   reveal finishes. This is slightly stronger/explicit than the
+   html.intro-active selector and survives brief timing windows. */
+.main-site.main-site-locked {
+  position: fixed !important;
+  inset: 0 !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  pointer-events: none !important; /* disable interactions until reveal done */
+}

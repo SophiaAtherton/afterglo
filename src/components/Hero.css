@@ -1,0 +1,451 @@
+.hero {
+  position: relative;
+  min-height: 100vh;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* Center the hero vertically and then nudge the content down slightly so
+    it sits just below the middle of the viewport. Keep a large left offset
+    on wide screens but scale it down on medium and small viewports so the
+    heading doesn't appear too far left. */
+  justify-content: center;
+  padding: 0 0 0 213px;
+}
+
+/* reduce excessive left offset on medium screens so the hero aligns more
+   closely with other content (e.g. About section). */
+@media (max-width: 1220px) {
+  .hero { padding-left: clamp(48px, 8vw, 160px); }
+}
+
+@media (max-width: 900px) {
+  .hero { padding-left: clamp(20px, 4vw, 40px); }
+}
+
+.hero-bg-glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    ellipse 120% 100% at 60% 50%,
+    transparent 8%,
+    rgba(104, 81, 162, 0.14) 35%,
+    rgba(205, 127, 106, 0.2) 55%,
+    rgba(15, 97, 115, 0.3) 65%,
+    #000 80%
+  );
+  pointer-events: none;
+}
+
+/* Center ring that sits behind shards and content but above the background */
+.hero-ring-center {
+  position: absolute;
+  /* position the ring flush to the top-left corner */
+  /* position the ring so its center is exactly at the top-left corner */
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  /* scaled up 2× (user requested) */
+  width: clamp(2400px, 96vw, 6080px);
+  height: clamp(2400px, 96vw, 6080px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0; /* sit under nav/logo but behind other hero content */
+  /* Layered radial gradients for a cleaner professional look:
+     - pink-focused inner ring slightly offset towards the top-left
+     - orange-focused outer ring offset a bit more to create depth
+     Blend modes and a subtle inset shadow tie the ring into the dark
+     background so edges feel natural and not 'cut'. */
+  background:
+    radial-gradient(circle at 20% 18%,
+      rgba(237,73,152,0.78) 0%,
+      rgba(237,73,152,0.50) 12%,
+      rgba(237,73,152,0.24) 26%,
+      rgba(237,73,152,0.00) 42%),
+    radial-gradient(circle at 36% 36%,
+      rgba(244,127,60,0.78) 28%,
+      rgba(244,127,60,0.52) 44%,
+      rgba(244,127,60,0.26) 62%,
+      rgba(244,127,60,0.00) 86%);
+  background-blend-mode: screen, normal;
+
+  /* softer ring: reduce blur and overall opacity so it reads as a subtle backdrop
+     rather than a dominant element. keep the inset darkening to add depth. */
+  filter: blur(12px);
+  mix-blend-mode: screen;
+  opacity: 0.45; /* a little more restrained */
+
+  /* subtle darkening at the very centre so the hole reads deeper */
+  box-shadow: inset 0 0 180px rgba(0,0,0,0.52);
+
+  /* keep a clean mask so the ring edges dissolve naturally */
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 96%);
+  mask-image: radial-gradient(circle at center, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 96%);
+}
+
+/* Scattered shards */
+.hero-shards { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+
+.hero-shard {
+  position: absolute;
+  /* use the same shard container pattern as Intro so we can apply an
+     overlay and blur reliably. The inner <img> will fill this container. */
+  opacity: 0.95;
+  display: block;
+  overflow: hidden; /* clip overlay / blur inside the container */
+}
+
+/* Size variants (match Intro sizing tokens so hero shards can use the same classes)
+  We keep widths as 100% for consistency with the shard container pattern and
+  use clamp() on height so shards respond smoothly across viewport sizes. */
+.shard-3xl { width: 100%; height: clamp(260px, 28vw, 420px); }
+.shard-2xl { width: 100%; height: clamp(200px, 24vw, 360px); }
+.shard-xl  { width: 100%; height: clamp(160px, 18vw, 300px); }
+.shard-lg  { width: 100%; height: clamp(96px, 10.5vw, 160px); }
+.shard-md  { width: 100%; height: clamp(64px, 7.5vw, 110px); }
+.shard-sm  { width: 100%; height: clamp(40px, 5vw, 70px); }
+
+.hero-shard-warm {
+  background: linear-gradient(135deg, #ffce64 0%, #f47f3c 40%, #ed4998 80%, #6851a2 100%);
+}
+.hero-shard-pink {
+  background: linear-gradient(135deg, #ed4998 0%, #f47f3c 50%, #ffce64 100%);
+}
+.hero-shard-purple {
+  background: linear-gradient(135deg, #403afb 0%, #ed4998 50%, #f47f3c 100%);
+}
+
+/* Background images from Figma */
+.hero-img {
+  position: absolute;
+  pointer-events: none;
+  object-fit: cover;
+}
+
+/* Inner image inside a shard container should fill the container and be
+   `object-fit: contain` so the geometry PNGs render correctly. */
+.hero-shard img,
+.shard img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  z-index: 0;
+  /* smooth transitions so blur & dimming feel subtle */
+  transition: filter 1200ms cubic-bezier(.16,.84,.44,1), opacity 760ms ease;
+}
+
+/* Blur the hero shards when the About section scrolls into view.
+   Use a softer blur and milder dim so the fade reads as subtle. The
+   transition is intentionally long to create a slow, cinematic effect. */
+.hero.hero--blurred .hero-shard img,
+.hero.hero--blurred .shard img {
+  filter: blur(6px) brightness(0.82);
+}
+
+/* Per-shard blur (keeps quiet darkening removed) */
+.shard.shard-blur img {
+  filter: blur(6px) brightness(0.35);
+}
+
+/* overlay element (kept for parity with Intro; hidden by default) */
+.shard-overlay {
+  display: none;
+}
+
+
+
+/* Content */
+.hero-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* tighten vertical rhythm for better balance */
+  /* slightly narrower max-width so the hero doesn't feel overly huge */
+  max-width: 720px;
+  /* match the about content horizontal padding so hero heading aligns
+    visually with the 'Who are we' block on narrow viewports */
+  padding-left: clamp(24px, 4.5vw, 48px);
+  /* reduce the vertical nudge so the heading sits slightly higher and
+     remains visible on shorter viewports */
+  transform: translateY(clamp(4px, 2.5vh, 12px));
+}
+
+/* soft bottom fade so the hero blends into the following section instead
+   of cutting off abruptly. This sits above shards but behind primary content. */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(120px, 12vh, 360px);
+  pointer-events: none;
+  z-index: 1; /* keep the fade beneath shards (z-index:2) and hero content (z-index:5) */
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 100%);
+}
+
+.hero-heading {
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  color: #fff;
+  margin: 0 0 6px 0;
+  display: grid;
+  gap: 6px;
+  align-items: start;
+  justify-items: start;
+  text-shadow: 0 8px 20px rgba(0,0,0,0.5);
+}
+
+.hero-heading .hh-line { display: block; line-height: 0.96; }
+.hero-heading { gap: 2px; }
+.hero-heading .hh-large { font-size: clamp(40px, 6.5vw, 88px); font-weight: 500; letter-spacing: -0.5px; }
+.hero-heading .hh-medium { font-size: clamp(40px, 6.5vw, 88px); font-weight: 500; letter-spacing: -0.6px; }
+.hero-heading .hh-small { font-size: clamp(34px, 6.5vw, 64px); font-weight: 500; letter-spacing: -0.2px; }
+
+/* On very wide screens let the heading expand more horizontally while
+   capping vertical growth so the design stays balanced */
+@media (min-width: 1400px) {
+  .hero-content { max-width: 960px; }
+  /* On very wide screens, keep 'Out Of' as the prominent line while
+     slightly reducing the other large line so nothing overpowers the layout */
+  .hero-heading .hh-large { font-size: clamp(52px, 8.5vw, 120px); }
+  /* keep 'Out Of' similar to 'Step' on very wide screens */
+  .hero-heading .hh-medium { font-size: clamp(52px, 8.5vw, 120px); }
+  .hero-heading { gap: 4px; }
+}
+
+/* Two-column magazine-style layout on wide-ish viewports. This re-uses the
+   existing hh-line elements and places them into a grid: the first small +
+   first large live in column one, the medium line moves to column two, and
+   the final large 'Ordinary' spans both columns for impact. */
+@media (min-width: 1100px) {
+  .hero-heading {
+    display: grid;
+    /* give both columns slightly more room so long words can sit inline */
+    grid-template-columns: minmax(240px, 48%) minmax(240px, 52%);
+    grid-auto-rows: auto;
+    gap: 4px 12px; /* reduce horizontal gap to tighten composition */
+    align-items: start;
+    justify-items: start;
+  }
+
+  .hero-heading .hh-line { line-height: 1.02; }
+
+  /* place items by their child order to ensure predictable layout */
+  .hero-heading .hh-line:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .hero-heading .hh-line:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .hero-heading .hh-line:nth-child(3) {
+    grid-column: 2; grid-row: 2;
+    align-self: center;
+    /* nudge left more and drop a few pixels so the baseline aligns better */
+    transform: translate(-48%, 6px);
+    white-space: nowrap; /* keep 'Out Of' on a single line */
+  }
+  .hero-heading .hh-line:nth-child(4) { grid-column: 2; grid-row: 3; transform: translateX(-40%); }
+  .hero-heading .hh-line:nth-child(5) { grid-column: 1 / -1; grid-row: 4; }
+
+  /* nudge "Out Of" more to the left so it reads closer to the left column */
+  .hero-heading .hh-line:nth-child(3) { transform: translate(-48%, 6px); }
+
+  /* make the 4th line ('the') match the size of the small line (Take a) */
+  .hero-heading .hh-line:nth-child(4) { font-size: clamp(22px, 4.4vw, 42px); }
+
+  /* Slightly tighten spacing so the two-column layout reads compactly */
+  .hero-heading { gap: 4px 12px; }
+}
+
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  /* responsive vertical gap: a bit more space on larger viewports */
+  margin-top: clamp(20px, 4.5vw, 48px);
+}
+
+/* Grouped hover: when hovering the row, all child hover effects happen
+   simultaneously (no staggered delays). We use the parent hover selector to
+   apply transforms and reveal glow pseudo-elements on children. */
+.hero-cta-row > * {
+  /* much slower and smoother transitions for a subtle, refined feel */
+  transition: transform 720ms cubic-bezier(.16,.84,.44,1),
+              opacity 520ms ease,
+              filter 720ms ease;
+  will-change: transform, opacity, filter;
+}
+
+/* Text button glow */
+.hero-cta-text {
+  position: relative;
+  z-index: 1;
+}
+.hero-cta-text::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 220%;
+  height: 140%;
+  background: radial-gradient(circle at center, rgba(244,127,60,0.28) 0%, rgba(244,127,60,0.12) 25%, rgba(244,127,60,0.06) 40%, transparent 60%);
+  filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 720ms ease;
+  z-index: 0;
+}
+
+/* Preview card glow */
+.hero-preview-card {
+  position: relative;
+  z-index: 1;
+  transition: transform 720ms cubic-bezier(.16,.84,.44,1), box-shadow 720ms ease;
+}
+.hero-preview-card::before {
+  content: '';
+  position: absolute;
+  /* extend glow around the card edges */
+  inset: -14px;
+  /* use the warm orange glow to match the CTA text */
+  background: radial-gradient(circle at 30% 30%, rgba(244,127,60,0.18) 0%, rgba(244,127,60,0.08) 30%, transparent 60%);
+  filter: blur(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 720ms ease, transform 720ms ease;
+  z-index: 0;
+}
+
+/* Parent hover triggers the group effects */
+.hero-cta-row:hover .hero-cta-text,
+.hero-cta-row:focus-within .hero-cta-text {
+  transform: translateY(-3px);
+}
+.hero-cta-row:hover .hero-preview-card,
+.hero-cta-row:focus-within .hero-preview-card {
+  transform: translateY(-3px) scale(1.007);
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.18);
+}
+.hero-cta-row:hover .hero-arrow,
+.hero-cta-row:focus-within .hero-arrow {
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* Reveal glows */
+.hero-cta-row:hover .hero-cta-text::before,
+.hero-cta-row:focus-within .hero-cta-text::before {
+  opacity: 1;
+}
+.hero-cta-row:hover .hero-preview-card::before,
+.hero-cta-row:focus-within .hero-preview-card::before {
+  opacity: 1;
+}
+
+.hero-cta-text {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Forma DJR Deck', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 20px; /* slightly larger subtext */
+  font-weight: 400; /* not bold */
+  letter-spacing: 0.2px;
+  color: rgba(255,255,255,0.98);
+  padding: 6px 0;
+  text-align: left;
+  transition: transform 280ms cubic-bezier(.16,.84,.44,1), color 220ms ease;
+  display: inline-flex;
+  align-items: center;
+}
+.hero-cta-text:hover { transform: translateY(-3px); color: #fff; }
+
+.hero-preview-cards {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-preview-card {
+  /* responsive sizing: scale from small phones up to the desktop token */
+  width: clamp(88px, 18vw, 140px);
+  height: clamp(48px, 9vw, 80px);
+  overflow: hidden;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  /* make the preview card show a pointer to indicate it's interactive */
+  cursor: pointer;
+  transition: transform 260ms ease, box-shadow 260ms ease;
+}
+.hero-preview-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 18px 40px rgba(0,0,0,0.5); }
+.hero-preview-card img { border-radius: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.hero-preview-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer; /* ensure the cursor is a pointer when hovering the image itself */
+}
+
+/* Stronger, immediate hover interactions for the CTA elements so users
+   get clear feedback when hovering either the text or the preview image. */
+.hero-cta-text,
+.hero-preview-card,
+.hero-preview-card img,
+.hero-arrow {
+  /* explicit pointer to ensure the cursor indicates interactivity */
+  cursor: pointer !important;
+}
+.hero-cta-text {
+  transition: transform 220ms cubic-bezier(.16,.84,.44,1), color 200ms ease;
+}
+.hero-cta-text:hover,
+.hero-cta-text:focus {
+  transform: translateY(-6px) scale(1.02);
+  color: #fff;
+}
+.hero-preview-card {
+  transition: transform 220ms cubic-bezier(.16,.84,.44,1), box-shadow 220ms ease;
+  cursor: pointer;
+}
+.hero-preview-card:hover,
+.hero-preview-card:focus {
+  transform: translateY(-8px) scale(1.04);
+  box-shadow: 0 22px 48px rgba(0,0,0,0.6);
+}
+.hero-preview-card img {
+  transition: transform 420ms cubic-bezier(.16,.84,.44,1), filter 420ms ease;
+}
+.hero-preview-card:hover img { transform: scale(1.06); filter: saturate(1.05) contrast(1.02); }
+
+/* Improve keyboard accessibility: visible focus ring */
+.hero-cta-text:focus-visible,
+.hero-preview-card:focus-visible {
+  outline: 3px solid rgba(244,127,60,0.18);
+  outline-offset: 6px;
+}
+
+.hero-arrow {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0px -2px 4px rgba(244, 127, 60, 0.6))
+          drop-shadow(0px 2px 4px rgba(255, 255, 255, 0.3))
+          drop-shadow(0px 7px 6px rgba(104, 81, 162, 0.4));
+  transition: transform 420ms cubic-bezier(.22,.9,.3,1), opacity 360ms ease;
+}
+.hero-arrow:hover { opacity: 0.7; }
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-row > * { transition: none !important; transform: none !important; }
+  .hero-cta-text::before, .hero-preview-card::before { display: none !important; }
+}
+
+@media (max-width: 900px) {
+  /* on mobile, use the same mobile padding clamp as .about-content */
+  .hero-content { padding-left: clamp(20px, 4vw, 40px); }
+}
